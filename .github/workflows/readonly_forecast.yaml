@@ -1,0 +1,23 @@
+name: ForecastLab read-only forecasting test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: forecastlab-readonly-test
+  cancel-in-progress: false
+jobs:
+  dry_run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline safety checks
+        run: python3 -m unittest test_readonly_forecast
+      - name: Read test question and generate one free forecast
+        run: python3 readonly_forecast.py
+        env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
