@@ -1,0 +1,17 @@
+name: ForecastLab free API smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Offline checks
+        run: python3 -m unittest test_free_smoke
+      - name: One free model request
+        run: python3 free_smoke.py
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
