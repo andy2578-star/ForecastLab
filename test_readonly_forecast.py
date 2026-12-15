@@ -22,4 +22,16 @@ class DryRunTests(unittest.TestCase):
     def test_reject_bad_output(self):
         with self.assertRaises(ValueError): parse_response({"usage":{"cost":0},"choices":[{"message":{"content":"2"}}]})
 
+    def test_labelled_probability(self):
+        self.assertEqual(parse_response({"usage":{"cost":0},"choices":[{"message":{"content":"Probability: 0.62"}}]}),.62)
+    def test_empty_answer(self):
+        with self.assertRaisesRegex(ValueError,"Empty model answer"):
+            parse_response({"usage":{"cost":0},"choices":[{"message":{"content":None}}]})
+    def test_truncated_answer(self):
+        with self.assertRaisesRegex(ValueError,"Incomplete"):
+            parse_response({"usage":{"cost":0},"choices":[{"finish_reason":"length","message":{"content":"0.5"}}]})
+    def test_multiple_numbers(self):
+        with self.assertRaises(ValueError):
+            parse_response({"usage":{"cost":0},"choices":[{"message":{"content":"0.2 or 0.8"}}]})
+
 if __name__=="__main__": unittest.main()
