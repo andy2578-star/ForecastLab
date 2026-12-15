@@ -1,0 +1,29 @@
+name: ForecastLab engine v1 practice test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'forecastlab_v1.py'
+      - 'test_forecastlab_v1.py'
+      - '.github/workflows/forecastlab_v1.yaml'
+permissions:
+  contents: read
+concurrency:
+  group: forecastlab-v1-practice
+  cancel-in-progress: false
+jobs:
+  practice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Offline regression tests
+        run: python3 -m unittest test_free_smoke test_readonly_forecast test_forecastlab_v1
+      - name: Practice forecasting only
+        run: python3 forecastlab_v1.py
+        env:
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
